@@ -12,7 +12,7 @@ app.use('/api', stilusRoutes);
 
 const PORT = process.env.PORT || 3000;
 
-// Ellenőrizzük az adatbázis-kapcsolatot a szerver indításakor.
+
 db.getConnection()
     .then((connection) => {
         console.log('Sikeres adatbázis-kapcsolat!');
