@@ -17,7 +17,7 @@ const db = mysql.createPool({
     database: process.env.DB_NAME
 });
 
-// 6. feladat - Összes zenekar lekérdezése
+
 app.get('/api/zenekar', async (req, res) => {
     try {
         const [sorok] = await db.query('SELECT * FROM zenekarok');
@@ -27,7 +27,7 @@ app.get('/api/zenekar', async (req, res) => {
     }
 });
 
-// 7. feladat - Új zenekar rögzítése
+
 app.post('/api/ujzenekar', async (req, res) => {
     const { nev, stilus_id, orszag, varos, aktiv_evek, tagok,
         legsikeresebb_album, kep_url } = req.body || {};
@@ -52,7 +52,7 @@ app.post('/api/ujzenekar', async (req, res) => {
     }
 });
 
-// 8. feladat - Zenei stílusok lekérdezése
+
 app.get('/api/stilus', async (req, res) => {
     try {
         const [sorok] = await db.query('SELECT id, stilus_neve FROM stilusok');
