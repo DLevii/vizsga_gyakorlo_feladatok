@@ -1,27 +1,67 @@
-const express = require('express');
 require('dotenv').config();
-const db = require('./config/db');
-const zenekarRoutes = require('./routes/zenekarRoutes');
-const stilusRoutes = require('./routes/stilusRoutes');
+const express = require('express');
+const mysql = require('mysql2/promise');
+const cors = require('cors');
 
 const app = express();
+const PORT = process.env.PORT;
+
+app.use(cors());
 app.use(express.json());
 
-app.use('/api', zenekarRoutes);
-app.use('/api', stilusRoutes);
+const db = mysql.createPool({
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME
+});
 
-const PORT = process.env.PORT || 3000;
+// 6. feladat - Összes zenekar lekérdezése
+app.get('/api/zenekar', async (req, res) => {
+    try {
+        const [sorok] = await db.query('SELECT * FROM zenekarok');
+        res.status(200).json(sorok);
+    } catch (hiba) {
+        res.status(500).json({ hiba: hiba.message });
+    }
+});
 
+// 7. feladat - Új zenekar rögzítése
+app.post('/api/ujzenekar', async (req, res) => {
+    const { nev, stilus_id, orszag, varos, aktiv_evek, tagok,
+        legsikeresebb_album, kep_url } = req.body || {};
 
-db.getConnection()
-    .then((connection) => {
-        console.log('Sikeres adatbázis-kapcsolat!');
-        connection.release();
-        app.listen(PORT, () => {
-            console.log(`A szerver fut: http://localhost:${PORT}`);
-        });
-    })
-    .catch((error) => {
-        console.error('Nem sikerült csatlakozni az adatbázishoz:', error.message);
-        process.exit(1);
-    });
+    if (!nev || !stilus_id || !orszag || !varos || !aktiv_evek ||
+        !tagok || !legsikeresebb_album || !kep_url) {
+        return res.status(400).json('Hiányos adatok.');
+    }
+
+    try {
+        const [eredmeny] = await db.query(
+            `INSERT INTO zenekarok
+            (nev, stilus_id, orszag, varos, aktiv_evek, tagok,
+            legsikeresebb_album, kep_url)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            [nev, stilus_id, orszag, varos, aktiv_evek, tagok,
+                legsikeresebb_album, kep_url]
+        );
+        res.status(201).json({ id: eredmeny.insertId });
+    } catch (hiba) {
+        res.status(500).json({ hiba: hiba.message });
+    }
+});
+
+// 8. feladat - Zenei stílusok lekérdezése
+app.get('/api/stilus', async (req, res) => {
+    try {
+        const [sorok] = await db.query('SELECT id, stilus_neve FROM stilusok');
+        res.status(200).json(sorok);
+    } catch (hiba) {
+        res.status(500).json({ hiba: hiba.message });
+    }
+});
+
+app.listen(PORT, () => {
+    console.log(`A szerver fut: http://localhost:${PORT}`);
+});

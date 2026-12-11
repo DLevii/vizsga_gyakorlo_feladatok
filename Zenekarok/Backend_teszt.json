@@ -1,0 +1,122 @@
+{
+  "info": {
+    "name": "Backend teszt",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    }
+  ],
+  "item": [
+    {
+      "name": "6. Összes zenekar",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/zenekar"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON lista\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Stílusok",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/stilus"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"JSON lista\", function () { pm.expect(pm.response.json()).to.be.an(\"array\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Hiányos adatok",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/ujzenekar",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nev\": \"Silver Vortex\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", function () { pm.response.to.have.status(400); });",
+              "pm.test(\"Hibaüzenet\", function () { pm.expect(pm.response.json()).to.eql(\"Hiányos adatok.\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Új zenekar",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/ujzenekar",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nev\": \"Silver Vortex\",\n  \"stilus_id\": 3,\n  \"orszag\": \"Svédország\",\n  \"varos\": \"Göteborg\",\n  \"aktiv_evek\": \"1972-1981\",\n  \"tagok\": \"Lars Holm, Erik Sundberg, Nils Johanson\",\n  \"legsikeresebb_album\": \"Twilight Machines\",\n  \"kep_url\": \"https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/Silhouettes_of_a_band_on_stage.jpg/640px-Silhouettes_of_a_band_on_stage.jpg\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", function () { pm.response.to.have.status(201); });",
+              "pm.test(\"Új azonosító\", function () { pm.expect(pm.response.json().id).to.be.a(\"number\"); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
