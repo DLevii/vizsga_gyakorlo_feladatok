@@ -18,6 +18,7 @@ const db = mysql.createPool({
 });
 
 
+
 app.get('/api/zenekar', async (req, res) => {
     try {
         const [sorok] = await db.query('SELECT * FROM zenekarok');
@@ -36,7 +37,6 @@ app.post('/api/ujzenekar', async (req, res) => {
         !tagok || !legsikeresebb_album || !kep_url) {
         return res.status(400).json('Hiányos adatok.');
     }
-
     try {
         const [eredmeny] = await db.query(
             `INSERT INTO zenekarok
