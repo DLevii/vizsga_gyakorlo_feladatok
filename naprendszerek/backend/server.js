@@ -26,7 +26,6 @@ app.get("/", (req, res) => {
     res.send("A JSON szerver működik!");
 });
 
-// 1. Összes termék ár szerint növekvő sorrendben
 app.get("/termekek", async (req, res) => {
     try {
         const [eredmeny] = await pool.query(`
@@ -49,7 +48,6 @@ app.get("/termekek", async (req, res) => {
     }
 });
 
-// 2. Elérhető termékek
 app.get("/termekek/elerheto", async (req, res) => {
     try {
         const [eredmeny] = await pool.query(`
@@ -64,7 +62,6 @@ app.get("/termekek/elerheto", async (req, res) => {
     }
 });
 
-// 3. Termék keresése név alapján
 app.get("/termekek/kereses/:szoveg", async (req, res) => {
     try {
         const szoveg = req.params.szoveg;
@@ -81,7 +78,6 @@ app.get("/termekek/kereses/:szoveg", async (req, res) => {
     }
 });
 
-// 4. Kategóriák statisztikája
 app.get("/kategoriak/statisztika", async (req, res) => {
     try {
         const [eredmeny] = await pool.query(`
@@ -101,7 +97,6 @@ app.get("/kategoriak/statisztika", async (req, res) => {
     }
 });
 
-// 5. Drága termékek (10 000 Ft felett)
 app.get("/termekek/dragak", async (req, res) => {
     try {
         const [eredmeny] = await pool.query(`
